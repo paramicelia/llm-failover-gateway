@@ -8,8 +8,13 @@ DIST_ZIP="${ROOT_DIR}/dist/lambda.zip"
 rm -rf "${BUILD_DIR}" "${DIST_ZIP}"
 mkdir -p "${BUILD_DIR}" "${ROOT_DIR}/dist"
 
+PYTHON_BIN="${ROOT_DIR}/.venv/bin/python"
+if [[ ! -x "${PYTHON_BIN}" ]]; then
+  PYTHON_BIN="python3"
+fi
+
 echo "Installing arm64 Linux Lambda wheels into ${BUILD_DIR}..."
-python3 -m pip install \
+"${PYTHON_BIN}" -m pip install \
   --platform manylinux2014_aarch64 \
   --implementation cp \
   --python-version 3.12 \
