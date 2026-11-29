@@ -90,8 +90,14 @@ Prerequisites: AWS CLI configured (`aws configure`) and Terraform `>= 1.6`.
 python3 scripts/smoke_live.py https://<api-id>.execute-api.eu-west-1.amazonaws.com
 ```
 
+## Live AWS Deployment (`eu-north-1`)
+
+Deployed via Terraform (27 AWS resources) and verified end-to-end with `scripts/smoke_live.py`:
+- **Live health endpoint:** `https://jamoso0r8h.execute-api.eu-north-1.amazonaws.com/health`
+- **Verified live checks:** `GET /health`, `POST /v1/generate`, idempotent replay (`0` extra provider calls), `409 Conflict` on mismatched payload, `UNKNOWN_OUTCOME` billing-safety hold, live S3 trace archival (`traces/...json`), DynamoDB state records, and 4 CloudWatch Metric Alarms + `$5/month` AWS Budget cap.
+
 ## Honest Scope & Limitations
 
+- The live AWS endpoint runs in simulated provider mode by default (deterministic fault injection via `simulate_fault`) with API Gateway throttling (`20 req/s`, burst `50`) so anyone can test idempotency and failover safely at `$0` LLM API cost.
 - Automated tests (`pytest`) and the 200-request chaos simulation run against `moto` AWS service emulation (`boto3` -> mocked DynamoDB, SQS, S3), and Terraform configs are validated via `terraform fmt -check` + `terraform validate` in GitHub Actions CI.
-- Live AWS deployment is packaged and ready via `./scripts/deploy.sh` once AWS credentials are configured.
 - The in-process circuit breaker is per-Lambda execution environment; for high-RPS multi-instance deployments, circuit state should be shared in Redis/DynamoDB.
